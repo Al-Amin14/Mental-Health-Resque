@@ -63,7 +63,7 @@ cd backend
 npm install
 ```
 
-Create `backend/.env`:
+Copy `backend/.env.example` to `backend/.env` and fill in your values:
 
 ```env
 Mongo_Url=your_mongodb_connection_string
