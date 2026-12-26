@@ -1,5 +1,9 @@
 # Mental Health Resque
 
+**Live app: [mental-health-resque.onrender.com](https://mental-health-resque.onrender.com)**
+
+*The first visit can take up to a minute while the free server wakes up.*
+
 **Mental Health Resque** is a full-stack **MERN** web platform for mental health support. Clients can connect with psychologists, chat with them in real time, submit reports about how they're feeling, share posts with the community and explore well-being activities and resources. An AI companion and a mood journal, powered by Google Gemini, offer support between conversations.
 
 ## Screenshots
@@ -146,6 +150,13 @@ node approve.js their@email.com
 Add `remove` at the end to undo it.
 
 ## Deploying to Render
+
+| Part | Live address |
+|------|--------------|
+| Website | https://mental-health-resque.onrender.com |
+| API | https://mental-health-resque-api.onrender.com |
+
+Changes merged into `main` are deployed automatically. To set up your own copy:
 
 [`render.yaml`](render.yaml) sets up the backend and frontend together:
 
