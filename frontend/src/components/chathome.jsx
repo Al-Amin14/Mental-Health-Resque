@@ -22,7 +22,7 @@ const ChatHome = () => {
       navigate("/login");
       return;
     }
-    fetch(`${API_URL}/usersDetails`)
+    fetch(`${API_URL}/usersDetails`, { headers: authHeaders() })
       .then((res) => res.json())
       .then((result) => {
         if (Array.isArray(result)) setAllusers(result.filter((user) => user._id !== myId()));

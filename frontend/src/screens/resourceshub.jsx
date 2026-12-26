@@ -28,7 +28,7 @@ const Education= () => {
       setChatiduser("")
       setCheckAnother(true)
       fetch(`${API_URL}/vlogs/getblogspost`,{
-        "Content-Type":"Application/json"
+        headers:{ "Authorization":"Bearer "+localStorage.getItem('jwt') }
       }).then(res=>res.json()).then(result=>{
         setAllposts(result)
         // console.log("___")
@@ -80,7 +80,7 @@ const Education= () => {
 
      
       fetch(`${API_URL}/vlogs/getblogspost`,{
-        "Content-Type":"Application/json"
+        headers:{ "Authorization":"Bearer "+localStorage.getItem('jwt') }
       }).then(res=>res.json()).then(result=>{
         setAllposts(result)
         // console.log("___")

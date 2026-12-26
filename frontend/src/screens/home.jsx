@@ -15,10 +15,7 @@ import { loginContext } from "../contex/logincontext";
 const Home = () => {
   
   const navigate=useNavigate()
-  const [Physchologists, setPhyschologists] = useState([]);
-  const [client, setClient] = useState([]);
-  const [totalreport, settotalreport] = useState([]);
-  const [totalChat, setTotalChat] = useState([]);
+  const [stats, setStats] = useState({ reports: 0, clients: 0, psychologists: 0, chats: 0 });
   const {chatiduser, setChatiduser,setCheckAnother}=useContext(loginContext)
   
 
@@ -36,40 +33,9 @@ const Home = () => {
   
         setChatiduser("")
         setCheckAnother(true)
-        fetch(`${API_URL}/usersDetails`,{
-          headers:{
-            'Content-Type':"application/json"
-          }
-        }).then(res=>res.json()).then(result=>{
-          setPhyschologists(result.filter(items=>{
-            return (items.role!="Client" && items._id!=localStorage.getItem('jwt'))
-          }))
-          setClient(result.filter(items=>{
-            return (items.role=="Client")
-          }))
-        })
-
-       fetch(`${API_URL}/reports/totalreports`,{
-        headers:{
-          'Content-Type':'Application/json'
-        }
-       }).then(res=>res.json()).then(result=>{
-        if(!result.error){
-        settotalreport(result)
-      }
-       })
-
-       fetch(`${API_URL}/totalchatcout`,{
-        headers:{
-          'Content-Type':'Application/json'
-        }
-       }).then(res=>res.json()).then(result=>{
-        if(!result.error){
-          setTotalChat(result)
-      }
-       })
-       
-      
+        fetch(`${API_URL}/stats`).then(res=>res.json()).then(result=>{
+          if(!result.error) setStats(result)
+        }).catch(error=>console.log(error))
     }, []);
 
 
@@ -113,19 +79,19 @@ const Home = () => {
           <div className="w-full flex justify-around max-[640px]:justify-between items-center mt-9 max-[640px]:mt-3">
             <div className="bg-slate-200 rounded-xl p-7 max-[640px]:h-[150px]  w-[20%] h-[200px] font-bold flex flex-col justify-center items-center gap-4">
             <HiMiniBellAlert className='max-[640px]:w-5 w-14 h-14 drop-shadow-[0_35px_35px_rgba(26,77,23,0.77)] text-green-600 font-bold' />
-              <p className="max-[640px]:text-xs">Total report {totalreport.length}</p>
+              <p className="max-[640px]:text-xs">Total report {stats.reports}</p>
             </div>
             <div className="max-[640px]:h-[150px] bg-slate-200 rounded-xl p-7 w-[20%] h-[200px] font-bold flex flex-col justify-center items-center gap-4">
             <FaUsers className='max-[640px]:w-5 w-14 h-14 drop-shadow-[0_35px_35px_rgba(26,77,23,0.77)] text-green-600 font-bold' />
-              <p className="max-[640px]:text-xs">Total Client {client.length}</p>
+              <p className="max-[640px]:text-xs">Total Client {stats.clients}</p>
             </div>
             <div className="max-[640px]:h-[150px] bg-slate-200 rounded-xl p-7 w-[20%] h-[200px] font-bold flex flex-col justify-center items-center gap-4">
             <FaUserDoctor className='max-[640px]:w-5 w-14 h-14 drop-shadow-[0_35px_35px_rgba(26,77,23,0.77)] text-green-600 font-bold' />
-              <p className="max-[640px]:text-xs" >total physologist {Physchologists.length}</p>
+              <p className="max-[640px]:text-xs" >total physologist {stats.psychologists}</p>
             </div>
             <div className="max-[640px]:h-[150px] bg-slate-200 rounded-xl p-7 w-[20%] h-[200px] font-bold flex flex-col justify-center items-center gap-4">
             <FaHandsHelping className='max-[640px]:w-5 w-14 h-14 drop-shadow-[0_35px_35px_rgba(26,77,23,0.77)] text-green-600 font-bold' />
-              <p className="max-[640px]:text-xs" >Benefited Users {totalChat.length}</p>
+              <p className="max-[640px]:text-xs" >Benefited Users {stats.chats}</p>
             </div>
         </div>
         </div>

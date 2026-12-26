@@ -3,40 +3,23 @@ import React, { useEffect, useState,useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginContext } from "../contex/logincontext";
 
-const ReportPage = ({socket}) => {
+const ReportPage = () => {
   const [condition, setCondition] = useState("");
   const [reports, setReports] = useState([]);
   const [newCondition, setNewCondition] = useState("");
   const navigate = useNavigate();
-  const {reportNotify,setReportNotify,chatiduser, setChatiduser,setCheckAnother}=useContext(loginContext)
-  const [socketconnected, setsocketconnected] = useState(false);
+  const {setChatiduser,setCheckAnother}=useContext(loginContext)
   
   useEffect(() => {
     const token = localStorage.getItem("jwt");
     if (!token) {
       navigate("/login");
     } else {
-      socket?.emit("setup",localStorage.getItem('user'));
-      socket?.on("connection",()=>setsocketconnected(true))
       setCheckAnother(true)
       setChatiduser("")
       fetchReports(token);
     }
   }, []);
-
-  useEffect(() => {
-    
-    // const token=localStorage.getItem('jwt')
-    // if(token){
-    console.log(socket)
-      socket?.on("report found", (notification) => {
-        console.log("Hey Bro this is not calling")
-        // if(notification.user!=localStorage.getItem('user')){
-        setReportNotify(reportNotify+1)
-      // }
-      })
-    // }
-  });
 
   const fetchReports = async (token) => {
     const response = await fetch(`${API_URL}/reports/myReports`, {
@@ -75,11 +58,6 @@ const ReportPage = ({socket}) => {
         setCondition("");
         console.log(result.datas)
         setNewCondition(result.datas)
-        fetch(`${API_URL}/usersDetails`,).then(res=>res.json()).then(resultss=>{
-
-          socket?.emit("notifications",resultss)
-        })
-
         fetchReports(token); // Refresh reports after submission
       } else {
         alert(result.error);

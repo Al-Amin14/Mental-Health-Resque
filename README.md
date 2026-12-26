@@ -38,7 +38,7 @@ Message psychologists and groups, with unread counts for new messages.
   - Live message delivery, with unread counts and new chats moved to the top
   - Only a chat's members can read or send its messages
 - **Notifications:** live alerts for new messages
-- **Condition reports:** clients submit reports about their mental condition; psychologists can view all reports
+- **Condition reports:** clients submit reports about their mental condition; only approved psychologists can view all reports
 - **Community posts (vlogs):** write posts and like or unlike them; view your own posts
 - **Well-being activities:** meditation, self-care, breathing exercises, journaling, healthy recipes and exercise tips
 - **Education / resources hub**
@@ -135,12 +135,32 @@ Open `http://localhost:5173`.
 
 The frontend calls `http://localhost:3003` by default. To use another backend, set `VITE_API_URL` before building (see `frontend/.env.example`).
 
+## Approving Psychologists
+
+Anyone can sign up as a psychologist, so new ones can't read reports until you approve them. After checking who they are, run this from `backend`:
+
+```bash
+node approve.js their@email.com
+```
+
+Add `remove` at the end to undo it.
+
+## Deploying to Render
+
+[`render.yaml`](render.yaml) sets up the backend and frontend together:
+
+1. In Render, choose **New > Blueprint** and select this repository.
+2. Enter `Mongo_Url`, `GEMINI_API_KEY`, `VITE_API_URL` (backend address) and `CLIENT_URL` (frontend address).
+3. In MongoDB Atlas, open **Network Access** and add the backend's outbound IP ranges, shown in Render under **Connect > Outbound**.
+
+If Render gives a service a different address from the one you entered, correct the value and redeploy.
+
 ## Main API Routes
 
 | Area | Examples |
 |------|----------|
 | Auth | `POST /singup`, `POST /singin` |
-| Users | `GET /usersDetails` |
+| Users | `GET /usersDetails`, `GET /stats` |
 | Chats | `POST /accessChat`, `GET /fetchAllchat`, `POST /createGrouphs`, `PUT /renameGrouph` |
 | Messages | `GET /:chatid`, `POST /sendmessage`, `PUT /readchat` |
 | Reports | `/reports/submitReport`, `/reports/myReports`, `/reports/totalreports` |
@@ -155,8 +175,7 @@ The client connects with its login token (`auth: { token }`), and the server pla
 | Event | Direction | Description |
 |-------|-----------|-------------|
 | `message received` | Server to client | A new message in one of the user's chats |
-| `notifications` | Client to server | A new report was submitted |
-| `report found` | Server to client | Alerts signed-in users about a new report |
+| `report found` | Server to client | Tells approved psychologists that there is a new report |
 
 ## AI and Privacy
 

@@ -1,0 +1,39 @@
+# Render Blueprint: creates the backend and frontend together.
+# Render asks for every value marked "sync: false" during setup.
+services:
+  - type: web
+    name: mental-health-resque-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: node app.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: jwt_secret
+        generateValue: true
+      - key: Mongo_Url
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CLIENT_URL # the frontend's address
+        sync: false
+
+  - type: web
+    name: mental-health-resque
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_API_URL # the backend's address
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

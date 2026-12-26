@@ -164,15 +164,4 @@ routes.put("/renameGrouph", handleusers, (req, res) => {
     .catch((error) => res.status(422).json({ error: "There is a problem" }));
 });
 
-routes.get('/totalchatcout',(req,res)=>{
-  chats.find().then(result=>res.json(result)).catch(error=>{
-    res.json({error:error})
-  })
-})
-
-
-
-
-
-
 module.exports = routes;
