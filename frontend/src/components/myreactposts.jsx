@@ -1,3 +1,4 @@
+import { API_URL } from "../config.js";
 import React, { useEffect, useState } from "react";
 import { FaUser, FaHeart } from "react-icons/fa";
 import PostTextUI from "../components/posttextblogs";
@@ -13,7 +14,7 @@ export default function Myreactpost() {
         if (!token) {
             navigate('/login')
         } else {
-            fetch('http://localhost:3003/vlogs/myreactpost', {
+            fetch(`${API_URL}/vlogs/myreactpost`, {
                 headers: {
                     "Authorization": "Bearer " + localStorage.getItem('jwt')
                 }

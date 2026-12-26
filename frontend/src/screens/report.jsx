@@ -1,3 +1,4 @@
+import { API_URL } from "../config.js";
 import React, { useEffect, useState,useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginContext } from "../contex/logincontext";
@@ -38,7 +39,7 @@ const ReportPage = ({socket}) => {
   });
 
   const fetchReports = async (token) => {
-    const response = await fetch("http://localhost:3003/reports/myReports", {
+    const response = await fetch(`${API_URL}/reports/myReports`, {
       method: "GET",
       headers: {
         "Authorization": `Bearer ${token}`
@@ -59,7 +60,7 @@ const ReportPage = ({socket}) => {
       alert("Please describe your condition before submitting.");
     } else {
       const token = localStorage.getItem("jwt");
-      const response = await fetch("http://localhost:3003/reports/submitReport", {
+      const response = await fetch(`${API_URL}/reports/submitReport`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -74,7 +75,7 @@ const ReportPage = ({socket}) => {
         setCondition("");
         console.log(result.datas)
         setNewCondition(result.datas)
-        fetch("http://localhost:3003/usersDetails",).then(res=>res.json()).then(resultss=>{
+        fetch(`${API_URL}/usersDetails`,).then(res=>res.json()).then(resultss=>{
 
           socket?.emit("notifications",resultss)
         })

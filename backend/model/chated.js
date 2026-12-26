@@ -18,6 +18,12 @@ const chatmodel=mongoose.Schema({
         type:ObjectId,
         ref:"message"
     },
+    // How many messages each member has not read yet, keyed by user id
+    unread:{
+        type:Map,
+        of:Number,
+        default:{}
+    },
     grouphadmin:{
         type:ObjectId,
         ref:"users"

@@ -1,3 +1,4 @@
+import { API_URL } from "../config.js";
 import React, { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginContext } from "../contex/logincontext";
@@ -5,7 +6,7 @@ import { loginContext } from "../contex/logincontext";
 
 const PhyschologistDirectory = () => {
 
-  const {tochatlist,setTochatlist,setCheckAnother}=useContext(loginContext)
+  const {setTochatlist,setCheckAnother,setChatiduser}=useContext(loginContext)
 
   const navigate=useNavigate()
   const [Physchologists, setPhyschologists] = useState([]);
@@ -19,13 +20,13 @@ const PhyschologistDirectory = () => {
       navigate('/login')
     }else{
       setCheckAnother(true)
-      fetch('http://localhost:3003/usersDetails',{
+      fetch(`${API_URL}/usersDetails`,{
         headers:{
           'Content-Type':"application/json"
         }
       }).then(res=>res.json()).then(result=>{
         setPhyschologists(result.filter(items=>{
-          return (items.role!="Client" && items._id!=localStorage.getItem('jwt'))
+          return (items.role!="Client" && items._id!=localStorage.getItem('user'))
         }))
       })
     }
@@ -44,7 +45,7 @@ const PhyschologistDirectory = () => {
   const handleSelectUser=(iduser)=>{
     console.log(iduser)
     if(window.confirm("Do you want to chat with this Physchologist")){
-      fetch('http://localhost:3003/accessChat',{
+      fetch(`${API_URL}/accessChat`,{
         method:"POST",
         headers:{
           "Content-Type":"application/json",
@@ -57,6 +58,7 @@ const PhyschologistDirectory = () => {
         if(result.error){
           alert("There is problem")
         }else{
+          setChatiduser(result._id)
           setTochatlist(true)
           navigate('/chat')
         }

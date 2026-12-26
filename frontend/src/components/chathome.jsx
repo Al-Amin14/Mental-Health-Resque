@@ -1,172 +1,124 @@
+import { API_URL } from "../config.js";
 import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { ImCross } from "react-icons/im";
+import Avatar from "./avatar";
 import { loginContext } from "../contex/logincontext";
+import { authHeaders, myId } from "../utils/chat";
 
-const chathome = ({setChatlist}) => {
-
+const ChatHome = () => {
   const navigate = useNavigate();
+  const { setTochatlist, setChatiduser } = useContext(loginContext);
   const [search, setSearch] = useState("");
   const [allusers, setAllusers] = useState([]);
-  const [selectedusers, setSelectedusers] = useState([]);
-  const [grouphName, setGrouphName] = useState("");
-  const {tochatlist,setTochatlist,setCheckAnother}=useContext(loginContext)
+  const [selected, setSelected] = useState([]);
+  const [groupName, setGroupName] = useState("");
 
+  const isGroup = selected.length >= 2;
 
   useEffect(() => {
-
-    
+    if (!localStorage.getItem("jwt")) {
+      navigate("/login");
+      return;
+    }
+    fetch(`${API_URL}/usersDetails`)
+      .then((res) => res.json())
+      .then((result) => {
+        if (Array.isArray(result)) setAllusers(result.filter((user) => user._id !== myId()));
+      })
+      .catch(() => toast.error("Could not load users"));
   }, []);
 
+  const toggleUser = (user) =>
+    setSelected((old) =>
+      old.some((item) => item._id === user._id) ? old.filter((item) => item._id !== user._id) : [...old, user]
+    );
 
-  useEffect(() => {
-    const token = localStorage.getItem("jwt");
-    if (!token) {
-      navigate('/login')
-    } else {
-      fetch('http://localhost:3003/usersDetails', {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }).then(res => res.json()).then(result => {
-        if (!result.error) {
-          setAllusers(result.filter(items => items._id != localStorage.getItem('user')))
-        }
-      })
-      
+  const startChat = async () => {
+    if (isGroup && !groupName.trim()) {
+      toast.error("Please enter a group name");
+      return;
     }
-  }, [search]);
-
-  const handleSelectUser = (user) => {
-    if (!selectedusers.some((u) => u._id === user._id)) {
-      setSelectedusers([...selectedusers, user]);
+    const ids = selected.map((user) => user._id);
+    try {
+      const res = await fetch(`${API_URL}/${isGroup ? "createGrouphs" : "accessChat"}`, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(isGroup ? { users: JSON.stringify(ids), name: groupName.trim() } : { userid: ids[0] }),
+      });
+      const result = await res.json();
+      if (result.error) throw new Error(result.error);
+      setChatiduser(result._id);
+      setTochatlist(true);
+    } catch {
+      toast.error("Could not start the chat");
     }
   };
-
-
-  const handleChatting = (id) => {
-
-  };
-
-  const RemoveUsers = (user) => {
-    setSelectedusers(selectedusers.filter(items => { return (items._id != user._id && items._id != localStorage.getItem('user')) }))
-
-
-  }
-
-  const create_grouph = async () => {
-    if(selectedusers.length>=2){
-
-      const let_id=selectedusers.map(items=>{
-        return items._id
-      })
-
-      const value_id=JSON.stringify(let_id)
-      if(grouphName.length>=1){
-        fetch('http://localhost:3003/createGrouphs',{
-          method:"POST",
-          headers:{
-            "Content-Type":"application/json",
-            "Authorization":"Bearer "+localStorage.getItem('jwt')
-          },
-          body:JSON.stringify({
-            users:value_id,
-            name:grouphName
-          })
-        }).then(res=>res.json()).then(result=>{
-          if(result.error){
-            toast.error("Some problem occured")
-          }else{
-            setTochatlist(true)
-          }
-        })
-      }else{
-        alert("Please enter your grouph name")
-      }
-
-    }else{
-      var iduser=selectedusers.map(items=>items._id)
-      iduser=iduser.toString()
-      if(window.confirm("Do you want to create one o one chat")){
-        fetch('http://localhost:3003/accessChat',{
-          method:"POST",
-          headers:{
-            "Content-Type":"application/json",
-            "Authorization":"Bearer "+localStorage.getItem('jwt')
-          },
-          body:JSON.stringify({
-            userid:iduser
-          })
-        }).then(res=>res.json()).then(result=>{
-          if(result.error){
-            alert("There is problem")
-          }else{
-            setTochatlist(true)
-          }
-        })
-      }
-    }
-  }
 
   return (
-    <div className="p-6 max-w-md mx-auto">
+    <div className="mx-auto max-w-xl p-4 sm:p-6">
+      <h2 className="text-xl font-bold text-green-900">Start a new chat</h2>
+      <p className="mb-4 text-gray-600">Choose one person, or several for a group.</p>
+
+      {selected.length > 0 && (
+        <div className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3">
+          <div className="flex flex-wrap gap-2">
+            {selected.map((user) => (
+              <span key={user._id} className="flex items-center gap-2 rounded-full bg-green-700 px-3 py-1 text-sm text-white">
+                {user.fullname}
+                <button onClick={() => toggleUser(user)} aria-label={`Remove ${user.fullname}`}>
+                  <ImCross className="text-xs" />
+                </button>
+              </span>
+            ))}
+          </div>
+          <div className="mt-3 flex gap-2">
+            {isGroup && (
+              <input
+                value={groupName}
+                onChange={(e) => setGroupName(e.target.value)}
+                placeholder="Group name"
+                className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600"
+              />
+            )}
+            <button onClick={startChat} className="rounded-md bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800">
+              {isGroup ? "Create group" : "Start chat"}
+            </button>
+          </div>
+        </div>
+      )}
+
       <input
-        type="text"
-        placeholder="Search user..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+        placeholder="Search by name..."
+        className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-600"
       />
-      <div className="flex overflow-x-auto space-x-2 mt-4 p-2 border border-gray-200 rounded-md">
-        {selectedusers.map((user) => (
-          <div key={user._id} className="flex justify-center items-center gap-2 p-2 bg-blue-500 text-white rounded-md">
-            <p>
-              {user.fullname}
-            </p>
-            <button onClick={() => RemoveUsers(user)} ><ImCross /></button>
-          </div>
-        ))}
-        {selectedusers.length > 0 ? <div><button onClick={() => create_grouph()} className="bg-green-500 text-white px-2 py-1 rounded-md hover:bg-green-600">Upadate</button>
-
-        </div> : ''}
-      </div>
-      {selectedusers.length > 0 ? (<div>
-        <input
-          type="text"
-          placeholder="Search user..."
-          value={grouphName}
-          onChange={(e) => setGrouphName(e.target.value)}
-          className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-      </div>) : <div></div>}
-      <ul className="mt-4 border border-gray-200 rounded-md divide-y divide-gray-200">
-        {
-          allusers
-            .filter((user) => user.fullname.toLowerCase().includes(search.toLowerCase()))
-            .map((user, index) => (
-              <div key={index} className="flex justify-between items-center ">
-
-                <li
-                  key={index}
-                  onClick={() => handleSelectUser(user)}
-                  className=" flex-col p-5 border-b font-bold border-2 border-green-100 hover:bg-gray-50 flex items-start gap-4"
-                >
-                  <span>{user.fullname.toUpperCase()}</span>
-                  <span className="font-semibold">Identity: {user.role}</span>
-                </li>
+      <ul className="mt-4 divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200 bg-white">
+        {allusers
+          .filter((user) => user.fullname.toLowerCase().includes(search.toLowerCase()))
+          .map((user) => {
+            const picked = selected.some((item) => item._id === user._id);
+            return (
+              <li key={user._id}>
                 <button
-                  onClick={() => handleSelectUser(user)}
-                  className="bg-green-500 m-2 text-white px-2 py-1 rounded-md hover:bg-green-600"
+                  onClick={() => toggleUser(user)}
+                  className={`flex w-full items-center gap-3 p-3 text-left ${picked ? "bg-green-50" : "hover:bg-gray-50"}`}
                 >
-                  Chat
+                  <Avatar name={user.fullname} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold text-gray-900">{user.fullname}</span>
+                    <span className="text-sm text-gray-500">{user.role}</span>
+                  </span>
+                  <span className="text-sm font-semibold text-green-800">{picked ? "Selected" : "Select"}</span>
                 </button>
-              </div>
-            ))
-        }
+              </li>
+            );
+          })}
       </ul>
     </div>
   );
 };
 
-export default chathome;
+export default ChatHome;

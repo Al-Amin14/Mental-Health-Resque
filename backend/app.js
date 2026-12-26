@@ -1,13 +1,15 @@
-const express = require("express");
-const { Server } = require("socket.io");
-const app = express();
-const port = 3003;
-
-const bodyParse = require("body-parser");
 const dotnev = require("dotenv");
 dotnev.config();
 
+const express = require("express");
+const { Server } = require("socket.io");
+const app = express();
+const port = process.env.PORT || 3003;
+
+const bodyParse = require("body-parser");
+
 const mongoose = require("mongoose");
+const jwt = require("jsonwebtoken");
 const auth = require("./routes/auth.js");
 const checkUser = require("./routes/UserCheck.js");
 const chatapis = require("./routes/chatapis.js");
@@ -17,14 +19,15 @@ const cors = require("cors");
 const messagesroute = require("./routes/messagesapis.js");
 const notification=require("./routes/notificaions.js")
 const users=require("./model/signUp.js")
+const ai = require("./routes/ai.js");
 
 mongoose.connect(process.env.Mongo_Url);
 mongoose.connection.on("connected", () => {
-  console.log(`connected on ${process.env.Mongo_Url}`);
+  console.log("Connected to MongoDB");
 });
 
-mongoose.connection.on("error", () => {
-  console.log(`error on ${process.env.Mongo_Url}`);
+mongoose.connection.on("error", (err) => {
+  console.log("MongoDB connection error:", err.message);
 });
 
 app.use(cors());
@@ -37,6 +40,7 @@ app.use("", messagesroute);
 app.use("/reports", reporting);
 app.use("/vlogs", vlogscontent);
 app.use("/notifying", notification);
+app.use("/ai", ai);
 
 app.get("/livinglife/living", (req, res) => {
   res.json(
@@ -51,38 +55,28 @@ let server = app.listen(port, () => {
 const io = require("socket.io")(server, {
   pingtimeout: 600000,
   cors: {
-    origin: "http://localhost:5173",
+    // Deployed: only CLIENT_URL. Local: any port, since Vite moves to 5174 when 5173 is busy
+    origin: process.env.CLIENT_URL
+      ? process.env.CLIENT_URL.replace(/\/+$/, "")
+      : /^http:\/\/localhost:\d+$/,
   },
 });
 
+// The message routes use this to deliver new messages
+app.set("io", io);
+
+// Only signed-in users can connect, and each one only joins their own room
+io.use((socket, next) => {
+  jwt.verify(socket.handshake.auth?.token || "", process.env.jwt_secret, (err, payload) => {
+    if (err) return next(new Error("Not Valid"));
+    socket.data.userid = String(payload._id);
+    next();
+  });
+});
+
 io.on("connection", (socket) => {
-  console.log("Connected to socket.io");
+  socket.join(socket.data.userid);
 
-  socket.on("setup", (userData) => {
-    socket.join(userData);
-    // console.log(userData);
-    socket.emit("connected");
-  });
-
-  socket.on("join chat", (room) => {
-    socket.join(room);
-    console.log("User joined room : " + room);
-  });
-
-  socket.on("new message", (newMessageRecived) => {
-    var chat = newMessageRecived.chat;
-    
-    if (!chat.users) return console.log("Chat.user not defiend");
-    
-    chat.users.forEach((user) => {
-      if (user._id == newMessageRecived.sender._id) return;
-      
-      console.log(user._id)
-      socket.in(user._id).emit("message received", newMessageRecived);
-    });
-  });
-
-  
   socket.on("notifications", (notifications) => {
     return io.emit("report found", notifications);
     // var alluserss=notifications;

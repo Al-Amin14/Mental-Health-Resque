@@ -1,3 +1,4 @@
+import { API_URL } from "../config.js";
 import React, { useContext, useEffect } from "react";
 import { loginContext } from "../contex/logincontext";
 import { useNavigate } from "react-router-dom";
@@ -17,7 +18,7 @@ const reportList = () => {
   const {setTochatlist}=useContext(loginContext)
   const navigate=useNavigate()
     useEffect(() => {
-      fetch('http://localhost:3003/reports/totalreports').then(res=>res.json()).then(result=>{
+      fetch(`${API_URL}/reports/totalreports`).then(res=>res.json()).then(result=>{
         setreport(result)
       })
 

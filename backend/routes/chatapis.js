@@ -13,6 +13,10 @@ routes.post("/accessChat", handleusers, async (req, res) => {
     return res.status(422).json({ error: "Please provide details" });
   }
 
+  if (String(userid) === req.user._id.toString()) {
+    return res.status(422).json({ error: "You cannot chat with yourself" });
+  }
+
   var ischat = await chats
     .find({
       isgrouphchat: false,
@@ -50,37 +54,47 @@ routes.post("/accessChat", handleusers, async (req, res) => {
   }
 });
 
-routes.get("/fetchAllchat", handleusers, (req, res) => {
+routes.get("/fetchAllchat", handleusers, async (req, res) => {
   try {
-    chats
-      .find({ users: { $elemMatch: { $eq: req.user._id } } })
+    const myid = req.user._id.toString();
+    const result = await chats
+      .find({ users: req.user._id })
       .populate("users", "-password")
       .populate("grouphadmin", "-password")
-      .populate("latestmessage")
-      .sort({ updatedAt: -1 })
-      .then(async (result) => {
-        result = await users.populate(result, {
-          path: "latestmessage.sender",
-          select: "fullname email",
-        });
-        res.json(result);
-      });
+      .populate({
+        path: "latestmessage",
+        populate: { path: "sender", select: "fullname email" },
+      })
+      .sort({ updatedAt: -1 });
+
+    res.json(
+      result.map((chat) => {
+        const { unread, ...details } = chat.toObject();
+        return { ...details, unreadcount: chat.unread?.get(myid) || 0 };
+      })
+    );
   } catch (error) {
+    console.log(error);
     res.status(422).json({ error: "Error Found !" });
   }
 });
 
-routes.post("/chatdetails", (req, res) => {
+routes.post("/chatdetails", handleusers, (req, res) => {
   const { chatid } = req.body;
 
   if (!chatid) {
-    req.status(422).json({ error: "Please Provide all details" });
+    res.status(422).json({ error: "Please Provide all details" });
   } else {
     chats
-      .findById(chatid)
+      .findOne({ _id: String(chatid), users: req.user._id })
+      .select("-unread")
       .populate("users", "-password")
       .populate("grouphadmin", "-password")
-      .then((result) => res.json(result))
+      .then((result) =>
+        result
+          ? res.json(result)
+          : res.status(403).json({ error: "You are not in this chat" })
+      )
       .catch((error) => res.status(422).json({ error: "There is a problem" }));
   }
 });
@@ -128,24 +142,27 @@ routes.post("/createGrouphs", handleusers, async (req, res) => {
 });
 
 
-routes.put("/renameGrouph", (req,res)=>{
-    const {chatid,name}=req.body
+routes.put("/renameGrouph", handleusers, (req, res) => {
+  const { chatid, name } = req.body;
 
-    if(!chatid){
-        res.status(422).json({error:"Provide details"})
-    }else{
-        chats.findByIdAndUpdate(chatid,{
-            $set:{chatname:name}
-        },{
-            new :true
-        },
-    ).populate("users","-password").populate("isgrouphchat","-password").then(result=>{
-        res.json(result)
-    }).catch(error=>{
-        res.status(422).json({error:error})
-    })
-    }
-})
+  if (!chatid || typeof name !== "string" || !name.trim()) {
+    return res.status(422).json({ error: "Provide details" });
+  }
+
+  chats
+    .findOneAndUpdate(
+      { _id: String(chatid), users: req.user._id, isgrouphchat: true },
+      { $set: { chatname: name.trim() } },
+      { returnDocument: "after", timestamps: false }
+    )
+    .select("-unread")
+    .then((result) =>
+      result
+        ? res.json(result)
+        : res.status(403).json({ error: "You cannot rename this chat" })
+    )
+    .catch((error) => res.status(422).json({ error: "There is a problem" }));
+});
 
 routes.get('/totalchatcout',(req,res)=>{
   chats.find().then(result=>res.json(result)).catch(error=>{

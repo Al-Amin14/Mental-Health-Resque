@@ -1,30 +1,25 @@
-import React, { useContext } from "react";
-import { useNavigate } from 'react-router-dom'
+import { useContext } from "react";
 import { loginContext } from "../contex/logincontext";
 
-const ChatNavbar=({Chatlist,setChatlist})=>{
-    const navigate=useNavigate()
-    const {tochatlist,setTochatlist}=useContext(loginContext)
+const ChatNavbar = () => {
+  const { tochatlist, setTochatlist, unreadTotal } = useContext(loginContext);
 
-    const navigatinglist=()=>{
-      setChatlist(true)
-      setTochatlist(true)
-    }
-    
-    const navigatinghome=()=>{
-      setChatlist(false)
-      setTochatlist(false)
-    }
-    return (
+  const tab = (active) =>
+    `rounded-lg px-5 py-2 font-bold ${active ? "bg-white text-green-900" : "text-white hover:bg-green-800"}`;
 
-        <nav className="bg-green-900 p-4 text-white shadow-lg w-full h-auto">
-        <div className="mx-auto flex justify-around items-center gap-4">
-          <button onClick={navigatinghome} className="bg-green-500 font-bold text-xl text-white px-6 py-3 rounded-lg transition-all duration-300 hover:bg-green-700 hover:shadow-xl">Chat Home</button>
-          <button onClick={navigatinglist} className="bg-green-500 font-bold text-xl text-white px-6 py-3 rounded-lg transition-all duration-300 hover:bg-green-700 hover:shadow-xl ">Chat List</button>
-        </div>
-      </nav>
-    );
-  }
+  return (
+    <nav className="flex justify-center gap-3 bg-green-900 p-3">
+      <button onClick={() => setTochatlist(true)} className={tab(tochatlist)}>
+        Chat List
+        {unreadTotal > 0 && (
+          <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-xs text-white">{unreadTotal}</span>
+        )}
+      </button>
+      <button onClick={() => setTochatlist(false)} className={tab(!tochatlist)}>
+        New Chat
+      </button>
+    </nav>
+  );
+};
 
-export default ChatNavbar
-  
+export default ChatNavbar;

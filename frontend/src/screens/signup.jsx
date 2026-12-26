@@ -1,3 +1,4 @@
+import { API_URL } from "../config.js";
 import React, { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import {toast} from 'react-toastify'
@@ -85,7 +86,7 @@ function SignUp() {
     e.preventDefault();
     if (validateForm()) {
       console.log("jkljsldkjkls")
-      await fetch('http://localhost:3003/singup',{
+      await fetch(`${API_URL}/singup`,{
         method:"post",
         headers:{
           "Content-Type":"application/json",

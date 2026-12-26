@@ -1,3 +1,4 @@
+import { API_URL } from "../config.js";
 import React, { useContext, useEffect ,useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Resoursesnav from "../components/resousesnav";
@@ -26,7 +27,7 @@ const Education= () => {
     }else{
       setChatiduser("")
       setCheckAnother(true)
-      fetch('http://localhost:3003/vlogs/getblogspost',{
+      fetch(`${API_URL}/vlogs/getblogspost`,{
         "Content-Type":"Application/json"
       }).then(res=>res.json()).then(result=>{
         setAllposts(result)
@@ -37,7 +38,7 @@ const Education= () => {
 
   const handleunlike=(id)=>{
 
-    fetch('http://localhost:3003/vlogs/unlikePost',{
+    fetch(`${API_URL}/vlogs/unlikePost`,{
       
       method:"PUT",
       headers:{
@@ -64,7 +65,7 @@ const Education= () => {
   }
   const handlelikes=(id)=>{
 
-    fetch('http://localhost:3003/vlogs/likePost',{
+    fetch(`${API_URL}/vlogs/likePost`,{
       
       method:"PUT",
       headers:{
@@ -78,7 +79,7 @@ const Education= () => {
     }).then(res=>res.json()).then(result=>{
 
      
-      fetch('http://localhost:3003/vlogs/getblogspost',{
+      fetch(`${API_URL}/vlogs/getblogspost`,{
         "Content-Type":"Application/json"
       }).then(res=>res.json()).then(result=>{
         setAllposts(result)

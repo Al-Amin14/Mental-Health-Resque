@@ -1,3 +1,4 @@
+import { API_URL } from "../config.js";
 import React, { useState } from 'react';
 import { ToastContainer, toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
@@ -15,7 +16,7 @@ const PostTextUI = () => {
         event.preventDefault();
         // You can handle the text submission here
         if (text.length >= 5) {
-            fetch('http://localhost:3003/vlogs/blogspost', {
+            fetch(`${API_URL}/vlogs/blogspost`, {
                 method: "POST",
                 headers: {
                     'Content-Type':"application/json",

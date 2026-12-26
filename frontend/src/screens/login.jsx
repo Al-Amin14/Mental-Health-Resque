@@ -1,3 +1,4 @@
+import { API_URL } from "../config.js";
 import React, { useContext, useState } from 'react';
 import './loginpage.css'; 
 import { useNavigate } from 'react-router-dom'
@@ -23,7 +24,7 @@ const LoginPage = () => {
   const loginHandle=()=>{
     
     if(email.length>4 && password.length>6){
-      fetch('http://localhost:3003/singin',{
+      fetch(`${API_URL}/singin`,{
         method:"POST",
         headers:{
           "Content-Type":"application/json",
@@ -36,9 +37,9 @@ const LoginPage = () => {
         if(result.error){
           toast.error(result.error)
         }else{
-          setLoged(true)
           localStorage.setItem('jwt',result.token)
           localStorage.setItem('user',result._id)
+          setLoged(true)
           toast.success(result.success)
           
           navigate('/')
