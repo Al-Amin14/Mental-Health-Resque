@@ -93,6 +93,7 @@ function App() {
       }
       loadChats();
     });
+    connection.on("report found", () => setReportNotify((old) => old + 1));
     setSocket(connection);
 
     return () => {
@@ -133,7 +134,7 @@ function App() {
               <Route path="/Activity" element={<Activity/>} ></Route>
               <Route path="/Education" element={<Education/>} ></Route>
               <Route path="/Physchologist" element={<Physchologist/>} ></Route>
-              <Route path="/Report" element={<Report  socket={socket} />} ></Route>
+              <Route path="/Report" element={<Report/>} ></Route>
               <Route path='/login' element={<LoginPage/>}> </Route>
               <Route path='/signup' element={<SignUp/>}></Route>
               <Route path='/chat' element={<Chat/>}>  </Route>

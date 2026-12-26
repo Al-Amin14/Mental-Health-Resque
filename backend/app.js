@@ -76,26 +76,4 @@ io.use((socket, next) => {
 
 io.on("connection", (socket) => {
   socket.join(socket.data.userid);
-
-  socket.on("notifications", (notifications) => {
-    return io.emit("report found", notifications);
-    // var alluserss=notifications;
-    // console.log(alluserss)
-    // alluserss.forEach((items)=>{
-    //   socket.in(items._id).emit("report found", notifications);
-    // })
-  //   users.find().then(result=>{
-  //     result.map((items) => {
-  //       if (items._id == notifications.user){
-  //         console.log("Here is an "+items._id.toString())
-  //         return;}
-          
-  //         console.log(items._id.toString())
-  //         return socket.in(items._id.toString()).emit("report found", notifications);
-  //   });
-  //   })
-  });
-
-  
-
 });

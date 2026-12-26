@@ -28,13 +28,13 @@ routes.post('/blogspost',handleusers, (req,res)=>{
 
 })
 
-routes.get('/getblogspost', async   (req,res)=>{
-    const alblogs=await bloging.find().populate("user","-password").sort({createdAt:-1})
+routes.get('/getblogspost', handleusers,async (req,res)=>{
+    const alblogs=await bloging.find().populate("user","fullname").sort({createdAt:-1})
     res.json(alblogs)
 })
 
 routes.get('/myreactpost',handleusers,async(req,res)=>{
-    const myreactpost=await bloging.find({likes:{$in:req.user._id }}).populate("user","-password").sort({updatedAt:-1})
+    const myreactpost=await bloging.find({likes:{$in:req.user._id }}).populate("user","fullname").sort({updatedAt:-1})
     res.json(myreactpost)
 
 })
@@ -46,11 +46,11 @@ routes.put('/likePost',handleusers,(req,res)=>{
     bloging.findByIdAndUpdate(
         req.body.postid,
         {
-            $push:{likes:req.user._id}
+            $addToSet:{likes:req.user._id}
         },{ 
             new:true
         }
-    ).populate("user","-password").populate("likes").then((result)=>{
+    ).populate("user","fullname").then((result)=>{
         res.json(result)
     }).catch(error=>{
         res.status(422).json({error:"There is a issuse in like"})
@@ -70,7 +70,7 @@ routes.put('/unlikePost',handleusers,(req,res)=>{
         },{ 
             new:true
         }
-    ).populate("user","-password").populate("likes").then((result)=>{
+    ).populate("user","fullname").then((result)=>{
         res.json(result)
     }).catch(error=>{
         res.status(422).json({error:"There is a issuse in like"})

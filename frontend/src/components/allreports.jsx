@@ -1,28 +1,25 @@
 import { API_URL } from "../config.js";
-import React, { useContext, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { loginContext } from "../contex/logincontext";
 import { useNavigate } from "react-router-dom";
-
-
-const reports = [
-  { id: 1, message: "New message from John", type: "info", time: "2 mins ago" },
-  { id: 2, message: "You have a new follower", type: "success", time: "5 mins ago" },
-  { id: 3, message: "Password updated successfully", type: "success", time: "10 mins ago" },
-  { id: 4, message: "Error in submission", type: "error", time: "1 hour ago" },
-  { id: 5, message: "Your profile is now public", type: "info", time: "3 hours ago" },
-];
+import { authHeaders } from "../utils/chat";
 
 
 const reportList = () => {
   const {report,setreport}=useContext(loginContext)
   const {setTochatlist}=useContext(loginContext)
   const navigate=useNavigate()
+  const [problem,setProblem]=useState("")
     useEffect(() => {
-      fetch(`${API_URL}/reports/totalreports`).then(res=>res.json()).then(result=>{
-        setreport(result)
-      })
-
-      console.log(report)
+      if(!localStorage.getItem('jwt')){
+        navigate('/login')
+        return
+      }
+      setreport([])
+      fetch(`${API_URL}/reports/totalreports`,{headers:authHeaders()}).then(res=>res.json()).then(result=>{
+        if(Array.isArray(result)) setreport(result)
+        else setProblem(result.error)
+      }).catch(()=>setProblem("Could not load reports"))
 
     }, []);
 
@@ -36,6 +33,7 @@ const reportList = () => {
   return (
     <div className="max-w-lg mx-auto mt-10">
       <h2 className="text-2xl font-semibold text-gray-800 mb-4">reports</h2>
+      {problem && <p role="alert" className="text-gray-700">{problem}</p>}
       <ul className="space-y-4">
         {report.map((report) => (
           <li onClick={navigating}
@@ -46,7 +44,7 @@ const reportList = () => {
             <div className="flex justify-between items-center">
           <span className="font-medium">{report.condition}</span>
                 <span className="text-sm text-gray-500">{
-                    report.user._id==localStorage.getItem('user')?"You":(report.user.fullname)
+                    report.user?._id==localStorage.getItem('user')?"You":(report.user?.fullname || "Unknown user")
                 }</span>
             </div>
           </li>

@@ -24,6 +24,11 @@ const USER=mongoose.Schema({
     role:{
         type:String,
         required:true
+    },
+    // Set with approve.js. Only approved psychologists can read reports
+    approved:{
+        type:Boolean,
+        default:false
     }
 })
 

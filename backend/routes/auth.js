@@ -14,6 +14,10 @@ routes.get('/',(req,res)=>{
 
 routes.post('/singup',async (req,res)=>{
     const {fullname, email,gender,age,password,role}=req.body
+    // Wrong types would otherwise crash the server or change the database query
+    if([fullname,email,gender,password,role].some(item=>typeof item!=="string" || !item.trim()) || !age){
+        return res.status(422).json({error:"Enter all full details"})
+    }
 
         await users.findOne({$or:[{email:email},{fullname:fullname}]}).then((saveUser)=>{
             if(saveUser){
@@ -47,7 +51,7 @@ routes.post('/singin',async (req,res)=>{
 
     const {email,password}= req.body
 
-    if(!email || !password){
+    if(typeof email!=="string" || typeof password!=="string" || !email || !password){
         res.status(422).json({error:"Enter all full details"})
     }else{
 
