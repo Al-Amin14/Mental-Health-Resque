@@ -9,10 +9,11 @@ const handleusers = require('../middleware/handleusers')
 
 
 routes.get('/allnotification',handleusers,(req,res)=>{
-    notification.find({tosend:{$in:req.user._id}}).populate("sender","-password").sort({createdAt:-1}).then(result=>{
+    // Leave out messages I sent myself
+    notification.find({tosend:req.user._id,sender:{$ne:req.user._id}}).populate("sender","-password").sort({updatedAt:-1}).then(result=>{
         res.json(result)
     }).catch(error=>{
-        req.json({error:"There is a problem"})
+        res.status(422).json({error:"There is a problem"})
     })
 })
 

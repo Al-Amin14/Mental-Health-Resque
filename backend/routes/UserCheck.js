@@ -5,7 +5,7 @@ const handleusers = require('../middleware/handleusers')
 const users=require('../model/signUp.js')
 
 routes.get('/usersDetails',(req,res)=>{
-    users.find().then(result=>{
+    users.find().select("-password").then(result=>{
         // console.log(result)
         res.json(result)
     }).catch(error=>{

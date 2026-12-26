@@ -1,3 +1,4 @@
+import { API_URL } from "../config.js";
 import React, { useEffect, useState } from 'react'
 import { FaEdit } from "react-icons/fa";
 import io from 'socket.io-client'
@@ -6,7 +7,7 @@ import { loginContext } from '../contex/logincontext';
 
 
 
-const endpoint="http://localhost:3003"
+const endpoint=API_URL
 var socket,selectedChatCompare;
 
 const chatshow = ({chatiduser,showChatbar,setShowChatbar}) => {
@@ -21,7 +22,7 @@ const chatshow = ({chatiduser,showChatbar,setShowChatbar}) => {
     const {notification,setNotification,notifcounting,setNotifcounting}=useContext(loginContext)
 
     const renaming=()=>{    
-        fetch('http://localhost:3003/renameGrouph',{
+        fetch(`${API_URL}/renameGrouph`,{
             methos:"PUT",
             body:JSON.stringify({
                 chatid:id,
@@ -57,7 +58,7 @@ const chatshow = ({chatiduser,showChatbar,setShowChatbar}) => {
 
           setTotalchat([])
 
-            fetch('http://localhost:3003/chatdetails',{
+            fetch(`${API_URL}/chatdetails`,{
                 method:"POST",
                 headers:{
                     "Content-Type":"application/json"
@@ -69,7 +70,7 @@ const chatshow = ({chatiduser,showChatbar,setShowChatbar}) => {
                 if(!result.error){
                 setChatdetailsvalue(result)
                 console.log(result)
-                fetch(`http://localhost:3003/${chatiduser}`,{
+                fetch(`${API_URL}/${chatiduser}`,{
                 
                     headers:{
                         "Content-Type":"application/json",
@@ -108,7 +109,7 @@ const chatshow = ({chatiduser,showChatbar,setShowChatbar}) => {
             
     
     
-              fetch('http://localhost:3003/notifying/createNotification',{
+              fetch(`${API_URL}/notifying/createNotification`,{
               method: "POST",
               headers: {
                   "Content-Type": "application/json",
@@ -154,7 +155,7 @@ const chatshow = ({chatiduser,showChatbar,setShowChatbar}) => {
 
  
     const sendMessage=()=>{
-        fetch('http://localhost:3003/sendmessage',{
+        fetch(`${API_URL}/sendmessage`,{
             method:"POST",
             headers:{
                 "Content-Type":"application/json",

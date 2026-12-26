@@ -1,6 +1,7 @@
 //ativity page
 
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import Breathing from '../components/breathing';
 import { useNavigate } from "react-router-dom";
 import { loginContext } from '../contex/logincontext';
 
@@ -12,6 +13,7 @@ function WellBeing() {
   const {setCheckAnother,chatiduser, setChatiduser}=useContext(loginContext)
 
   const navigate = useNavigate();
+  const [breathing, setBreathing] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem('jwt');
@@ -25,6 +27,7 @@ function WellBeing() {
 
   return (
     <div className="flex justify-center w-full bg-green-50">
+      {breathing && <Breathing onClose={() => setBreathing(false)} />}
       <div className="w-full max-[640px]:text-xs max-w-7xl p-6">
 
         {/* Header Section */}
@@ -53,14 +56,14 @@ function WellBeing() {
           <div className="bg-green-200 p-6 rounded-lg text-center shadow-lg">
             <h2 className="max-[640px]:text-xl text-2xl font-semibold text-green-800 mb-4">Breathing Exercises</h2>
             <p className="max-[640px]:text-sm text-lg mb-6">Practice simple breathing techniques to calm your mind and body.</p>
-            <button className="max-[640px]:text-sm bg-green-400 text-white py-2 px-4 rounded-full text-lg transition-transform hover:bg-green-500"><a href='https://www.timeanddate.com/timer/' target='_blank'>Start Breathing</a></button>
+            <button onClick={() => setBreathing(true)} className="max-[640px]:text-sm bg-green-400 text-white py-2 px-4 rounded-full text-lg transition-transform hover:bg-green-500">Start Breathing</button>
           </div>
 
           {/* Journaling  */}
           <div className="bg-green-200 p-6 rounded-lg text-center shadow-lg">
             <h2 className="max-[640px]:text-xl text-2xl font-semibold text-green-800 mb-4">Journaling</h2>
             <p className="max-[640px]:text-sm text-lg mb-6">Reflect and write about your thoughts and feelings to clear your mind.</p>
-            <button className="max-[640px]:text-sm bg-green-400 text-white py-2 px-4 rounded-full text-lg transition-transform hover:bg-green-500">Start Journaling</button>
+            <button onClick={() => navigate('/mood')} className="max-[640px]:text-sm bg-green-400 text-white py-2 px-4 rounded-full text-lg transition-transform hover:bg-green-500">Start Journaling</button>
           </div>
 
           {/* Healthy Recipes  */}

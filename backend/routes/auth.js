@@ -14,7 +14,7 @@ routes.get('/',(req,res)=>{
 
 routes.post('/singup',async (req,res)=>{
     const {fullname, email,gender,age,password,role}=req.body
-    console.log(req.body)
+
         await users.findOne({$or:[{email:email},{fullname:fullname}]}).then((saveUser)=>{
             if(saveUser){
                 res.status(422).json({error:'User already exist'})

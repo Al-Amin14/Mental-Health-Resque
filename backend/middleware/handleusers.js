@@ -16,9 +16,12 @@ function handleusers(req,res,next){
             }else{
                 const {_id}=payload
                 users.findById(_id).then(saveUsers=>{
+                    if(!saveUsers){
+                        return res.status(401).json({error:"logout"})
+                    }
                     req.user=saveUsers
                     next()
-                })
+                }).catch(()=>res.status(401).json({error:"logout"}))
             }
         })
     }

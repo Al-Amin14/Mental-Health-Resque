@@ -1,3 +1,4 @@
+import { API_URL } from "../config.js";
 import React,{ useState, useEffect , useContext} from "react";
 import { FaLeaf } from "react-icons/fa6";
 import { GiHiveMind } from "react-icons/gi";  
@@ -35,7 +36,7 @@ const Home = () => {
   
         setChatiduser("")
         setCheckAnother(true)
-        fetch('http://localhost:3003/usersDetails',{
+        fetch(`${API_URL}/usersDetails`,{
           headers:{
             'Content-Type':"application/json"
           }
@@ -48,7 +49,7 @@ const Home = () => {
           }))
         })
 
-       fetch('http://localhost:3003/reports/totalreports',{
+       fetch(`${API_URL}/reports/totalreports`,{
         headers:{
           'Content-Type':'Application/json'
         }
@@ -58,7 +59,7 @@ const Home = () => {
       }
        })
 
-       fetch('http://localhost:3003/totalchatcout',{
+       fetch(`${API_URL}/totalchatcout`,{
         headers:{
           'Content-Type':'Application/json'
         }
